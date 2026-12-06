@@ -11,17 +11,19 @@ Was du am Ende hast:
 
 ## Teil 1: Firebase (die Datenbank, gehört zu Google)
 
+Tipp: Wenn du einen Menüpunkt nicht findest, oben in der Firebase-Konsole die Suche nutzen.
+
 1. Öffne **https://console.firebase.google.com** und melde dich mit einem Google-Konto an.
 2. **Projekt erstellen** → Name z. B. `haushalt` → Google Analytics **ausschalten** → Projekt erstellen.
-3. Links im Menü **Erstellen → Authentication** → **Jetzt starten** → **E-Mail-Adresse/Passwort** anklicken → den ersten Schalter **aktivieren** → Speichern.
-4. Links **Erstellen → Firestore Database** → **Datenbank erstellen** → Standort **europe-west3 (Frankfurt)** → **Im Produktionsmodus starten** → Erstellen.
+3. Links im Menü **Sicherheit → Authentication** (oder direkt: https://console.firebase.google.com/project/_/authentication/providers, dann Projekt wählen) → **Jetzt starten** → **E-Mail-Adresse/Passwort** anklicken → den ersten Schalter **aktivieren** → Speichern.
+4. Links **Datenbanken und Speicher → Firestore** (oder direkt: https://console.firebase.google.com/project/_/firestore) → **Datenbank erstellen** → Standort **europe-west3 (Frankfurt)** → **Im Produktionsmodus starten** → Erstellen.
 5. Dort oben auf den Reiter **Regeln** → alles im Textfeld löschen → den Inhalt der Datei `firestore.rules` hineinkopieren (bekommst du von mir) → **Veröffentlichen**.
 6. Oben links aufs **Zahnrad → Projekteinstellungen**. Unten bei „Meine Apps" auf das Symbol **`</>`** (Web) → Name `haushalt` → Häkchen bei Hosting **nicht** setzen → **App registrieren**.
    Es erscheint ein Block mit `const firebaseConfig = { apiKey: ..., ... }`. **Diesen Block kopierst du mir in den Chat.** (Das ist nicht geheim.)
 7. Immer noch in den Projekteinstellungen: Reiter **Cloud Messaging** → ganz unten „Web-Push-Zertifikate" → **Schlüsselpaar generieren**. **Den langen Schlüssel schickst du mir auch.** (Auch nicht geheim.)
 8. Reiter **Dienstkonten** → **Neuen privaten Schlüssel generieren** → es wird eine `.json`-Datei heruntergeladen.
    ⚠️ **Diese Datei ist geheim. Schick sie mir nicht und teile sie mit niemandem.** Du brauchst sie gleich in Teil 2.
-9. Links **Authentication → Einstellungen → Autorisierte Domains → Domain hinzufügen** → `offshoremedic.github.io` eintragen.
+9. Wieder in **Authentication** oben der Reiter **Einstellungen → Autorisierte Domains → Domain hinzufügen** → `offshoremedic.github.io` eintragen.
 
 ## Teil 2: GitHub (dort liegt und läuft die App)
 

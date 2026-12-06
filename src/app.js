@@ -68,6 +68,26 @@ const colorOf = (uid) => {
 
 const agoText = (d) => { const n = -diffDays(d, today()); return n <= 0 ? 'heute' : n === 1 ? 'gestern' : `vor ${n} Tagen`; };
 
+// Haushalts-ID aus eingefügtem Link oder Code holen
+const parseJoin = (txt) => {
+  const v = String(txt || '').trim();
+  const m = v.match(/join=([A-Za-z0-9]{10,})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9]{10,}$/.test(v) ? v : null;
+};
+async function joinFlow(code, name) {
+  const hid = parseJoin(code);
+  if (!hid) return toast('Das sieht nicht nach einem Einladungslink aus. Bitte den ganzen Link einfügen.');
+  if (S.household && S.household.id === hid) { localStorage.removeItem('haushalt-join'); render(); return toast('Du bist schon in diesem Haushalt.'); }
+  try {
+    await store.joinHousehold(hid, name);
+    localStorage.removeItem('haushalt-join');
+    history.replaceState(null, '', location.pathname);
+    tab = 'today';
+    toast('Willkommen im gemeinsamen Haushalt! 🏠');
+  } catch (e) { showError(e); }
+}
+
 // ---------- Erledigen ----------
 function askWho(task) {
   const ms = members();
@@ -242,10 +262,12 @@ function viewMore() {
       <b>Haushalt:</b> ${esc(S.household?.name)}<br>
       <b>Mitglieder:</b> ${members().map((m) => esc(m.name)).join(', ')}
     </div>
-    ${inv ? `<div class="card"><b>Partner einladen</b><p class="small">Schick diesen Link per WhatsApp oder Nachricht. Wer ihn öffnet und sich anmeldet, ist im selben Haushalt.</p>
+    ${inv ? `<div class="card"><b>Partner einladen</b><p class="small">Schick diesen Link per WhatsApp oder Nachricht. Dein Partner kopiert ihn und fügt ihn in der App ein (beim ersten Start oder unter Mehr).</p>
       <input readonly value="${esc(inv)}" id="inv"><button class="secondary" id="share">Link teilen / kopieren</button></div>` : ''}
     <div class="card"><b>Erinnerungen aufs Handy</b><p class="small" id="pushinfo">Morgens um 7 Uhr: was heute ansteht. Abends um 19 Uhr: was noch offen ist. Sonntags: die Wochenbilanz.</p>
       <button class="secondary" id="push">Erinnerungen einschalten</button></div>
+    ${S.demo ? '' : `<div class="card"><b>Einem anderen Haushalt beitreten</b><p class="small">Hast du einen Einladungslink bekommen? Hier einfügen. Du wechselst dann in diesen Haushalt.</p>
+      <input id="joincode" placeholder="Einladungslink hier einfügen" autocomplete="off"><button class="secondary" id="joinbtn">Beitreten</button></div>`}
     <div class="card"><b>Mein Name</b><div class="row"><input id="myname" value="${esc(members().find((m) => m.uid === myUid())?.name || '')}"><button class="secondary" id="savename">Ändern</button></div></div>
     <div class="card"><b>Wohnzimmer-Ansicht</b><p class="small">Für ein Tablet, das fest an der Wand steht: große Schrift, zeigt immer den aktuellen Stand.</p>
       <button class="secondary" id="wall">Wohnzimmer-Ansicht starten</button></div>
@@ -257,7 +279,7 @@ function bindMore() {
   const inv = $('#inv');
   if (inv) $('#share').onclick = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: 'Unser Haushalt', text: 'Komm in unsere Haushalts-App:', url: inv.value });
+      if (navigator.share) await navigator.share({ title: 'Unser Haushalt', text: 'Komm in unsere Haushalts-App! Wichtig fürs iPhone: Diesen Link kopieren und in der App unter „Mehr → Einem anderen Haushalt beitreten“ einfügen (bzw. beim ersten Start unter „Du hast einen Einladungslink bekommen?“).', url: inv.value });
       else { await navigator.clipboard.writeText(inv.value); toast('Link kopiert'); }
     } catch (e) { /* abgebrochen */ }
   };
@@ -268,6 +290,12 @@ function bindMore() {
       return toast(ios && !navigator.standalone ? 'Auf dem iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt: Teilen-Symbol > „Zum Home-Bildschirm", dann von dort öffnen.' : 'Dieses Gerät oder dieser Browser unterstützt keine Erinnerungen.');
     }
     try { await store.enablePush(); toast('Erinnerungen sind eingeschaltet ✓'); } catch (e) { showError(e); }
+  };
+  const jb = $('#joinbtn');
+  if (jb) jb.onclick = () => {
+    if (!parseJoin($('#joincode').value)) return toast('Das sieht nicht nach einem Einladungslink aus. Bitte den ganzen Link einfügen.');
+    if (!confirm('In den anderen Haushalt wechseln? Deine bisherigen Aufgaben bleiben im alten Haushalt.')) return;
+    joinFlow($('#joincode').value, members().find((m) => m.uid === myUid())?.name || 'Ich');
   };
   $('#savename').onclick = () => { const v = $('#myname').value.trim(); if (v) store.setName(v).then(() => toast('Name geändert')).catch(showError); };
   $('#wall').onclick = () => { localStorage.setItem('haushalt-wall', '1'); wall = true; render(); };
@@ -349,7 +377,11 @@ function viewSetup() {
       ${joining ? '' : '<label>Name des Haushalts<input name="hh" required maxlength="40" value="Unser Haushalt"></label>'}
       <button class="primary">${joining ? 'Beitreten' : 'Anlegen'}</button>
     </form>
-    ${joining ? '<button class="link" id="nojoin">Lieber einen eigenen Haushalt anlegen</button>' : '<p class="muted small">Dein Partner bekommt danach von dir einen Einladungslink (unter Einstellungen).</p>'}
+    ${joining ? '<button class="link" id="nojoin">Lieber einen eigenen Haushalt anlegen</button>' : `<p class="muted small">Dein Partner bekommt danach von dir einen Einladungslink (unter Mehr).</p>
+    <div class="card" style="text-align:left;margin-top:24px"><b>Du hast einen Einladungslink bekommen?</b>
+      <p class="small">Dann füge ihn hier ein, statt einen neuen Haushalt anzulegen:</p>
+      <input id="joincode" placeholder="Link hier einfügen" autocomplete="off">
+      <button class="secondary" id="joinbtn">Beitreten</button></div>`}
     <button class="link" id="logout">Abmelden</button>
   </div>`;
 }
@@ -359,11 +391,17 @@ function bindSetup() {
     ev.preventDefault();
     const f = new FormData(ev.target);
     try {
-      if (joining) await store.joinHousehold(joining, f.get('name').trim());
-      else await store.createHousehold(f.get('hh').trim(), f.get('name').trim());
+      if (joining) return joinFlow(joining, f.get('name').trim());
+      await store.createHousehold(f.get('hh').trim(), f.get('name').trim());
       localStorage.removeItem('haushalt-join');
       history.replaceState(null, '', location.pathname);
     } catch (e) { showError(e); }
+  };
+  const jb = $('#joinbtn');
+  if (jb) jb.onclick = () => {
+    const name = $('#sf [name=name]').value.trim();
+    if (!name) return toast('Bitte oben zuerst deinen Vornamen eintragen.');
+    joinFlow($('#joincode').value, name);
   };
   const nj = $('#nojoin');
   if (nj) nj.onclick = () => { localStorage.removeItem('haushalt-join'); render(); };
@@ -381,6 +419,7 @@ function render() {
   }
   // Nach Einladungslink trotz bestehendem Haushalt: Hinweis ignorieren
   if (localStorage.getItem('haushalt-join') === S.household.id) localStorage.removeItem('haushalt-join');
+  const pending = !S.demo && localStorage.getItem('haushalt-join');
 
   if (wall) {
     app.innerHTML = viewWall();
@@ -390,7 +429,9 @@ function render() {
   }
   const views = { today: viewToday, tasks: viewTasks, stats: viewStats, more: viewMore };
   const y = window.scrollY;
-  app.innerHTML = `<main>${views[tab]()}</main>
+  app.innerHTML = `<main>${pending && !wall ? `<div class="card invite"><b>Du wurdest in einen anderen Haushalt eingeladen.</b>
+      <p class="small">Möchtest du dorthin wechseln? Deine bisherigen Aufgaben bleiben im alten Haushalt.</p>
+      <button class="primary" id="pjoin">Ja, beitreten</button><button class="link" id="pno">Nein, hierbleiben</button></div>` : ''}${views[tab]()}</main>
     ${tab === 'today' || tab === 'tasks' ? '<button class="fab" id="add" aria-label="Neue Aufgabe">+</button>' : ''}
     <nav class="tabs">
       ${[['today', '☀︎', 'Heute'], ['tasks', '☰', 'Aufgaben'], ['stats', '▥', 'Bilanz'], ['more', '⚙︎', 'Mehr']].map(([k, i, l]) =>
@@ -400,6 +441,10 @@ function render() {
   bindTasks(app);
   const add = $('#add'); if (add) add.onclick = () => editTask(null);
   document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; window.scrollTo(0, 0); render(); }; });
+  if (pending && !wall) {
+    $('#pjoin').onclick = () => joinFlow(pending, members().find((m) => m.uid === myUid())?.name || 'Ich');
+    $('#pno').onclick = () => { localStorage.removeItem('haushalt-join'); render(); };
+  }
   if (tab === 'more') bindMore();
   if (tab === 'stats') bindStats();
 }

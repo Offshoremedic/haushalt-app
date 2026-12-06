@@ -124,3 +124,4 @@ body.is-wall { font-size: 20px; }
 body.is-wall .who { font-size: 24px; padding: 28px 8px; }
 body.is-wall .sheet-box { max-width: 560px; bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 20px; animation: none; }
 @media (max-width: 800px) { .wall { grid-template-columns: 1fr; } }
+.invite { border: 2px solid var(--accent); margin-bottom: 14px; }

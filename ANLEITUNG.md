@@ -44,7 +44,12 @@ Danach auf **https://github.com/Offshoremedic/haushalt-app**:
 2. Unten auf **Teilen** (Viereck mit Pfeil) → **Zum Home-Bildschirm** → Hinzufügen.
 3. Die App **vom Home-Bildschirm** öffnen → **Neues Konto anlegen** (E-Mail + Passwort) → Vorname und Haushalt eintragen.
 4. **Mehr → Erinnerungen einschalten** → Mitteilungen erlauben.
-5. **Mehr → Partner einladen → Link teilen** und deiner Frau schicken. Sie öffnet den Link in Safari, legt die App ebenfalls auf den Home-Bildschirm, legt ihr Konto an und tritt bei. Dann bei ihr auch **Erinnerungen einschalten**.
+5. **Mehr → Partner einladen → Link teilen** und deiner Frau schicken.
+6. Deine Frau legt die App genauso auf ihren Home-Bildschirm, öffnet sie von dort und legt ihr Konto an. Dann **kopiert sie deinen Link** (lange auf den Link drücken → Kopieren) und fügt ihn in der App ein:
+   - beim ersten Start im Feld „Du hast einen Einladungslink bekommen?“ → Beitreten, oder
+   - wenn sie schon einen eigenen Haushalt hat: **Mehr → Einem anderen Haushalt beitreten**.
+   (Wichtig: Einfach auf den Link tippen reicht auf dem iPhone nicht, weil er dann in Safari aufgeht und nicht in der App.)
+7. Bei ihr auch **Erinnerungen einschalten**.
 
 Erinnerungen gehen auf dem iPhone nur ab iOS 16.4 und nur, wenn die App vom Home-Bildschirm geöffnet wird.
 

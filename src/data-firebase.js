@@ -6,7 +6,7 @@ import {
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
-  collection, onSnapshot, query, where, arrayUnion, serverTimestamp,
+  collection, onSnapshot, query, where, arrayUnion, arrayRemove, serverTimestamp,
 } from 'firebase/firestore';
 import { getMessaging, getToken, isSupported } from 'firebase/messaging';
 import { firebaseConfig, vapidKey } from './config.js';
@@ -89,6 +89,11 @@ export function createStore(onChange) {
       const d = s.data();
       if (!(d.members || []).includes(uid())) {
         await updateDoc(ref, { members: arrayUnion(uid()), [`memberNames.${uid()}`]: myName });
+      }
+      // Bisherigen eigenen Haushalt verlassen (damit keine doppelten Erinnerungen kommen)
+      const old = state.profile && state.profile.householdId;
+      if (old && old !== hid) {
+        try { await updateDoc(doc(db, 'households', old), { members: arrayRemove(uid()) }); } catch (e) { console.warn(e); }
       }
       await setDoc(doc(db, 'users', uid()), { householdId: hid, name: myName }, { merge: true });
       state.profile = { ...state.profile, householdId: hid, name: myName };

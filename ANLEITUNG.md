@@ -25,10 +25,11 @@ Was du am Ende hast:
 
 ## Teil 2: GitHub (dort liegt und läuft die App)
 
-Ich lege das Projekt `haushalt-app` in deinem GitHub-Konto an. Danach auf **https://github.com/Offshoremedic/haushalt-app**:
+1. Öffne **https://github.com/new** → Name `haushalt-app` → **Public** auswählen → sonst nichts anhaken → **Create repository**. Sag mir Bescheid, dann lade ich die App dort hoch.
+   (Öffentlich ist nötig, weil GitHub die kostenlose Webseite nur für öffentliche Projekte anbietet. Im Code stehen keine Geheimnisse und keine Haushaltsdaten, die liegen geschützt bei Firebase.)
 
-1. **Settings** (oben rechts) → ganz unten „Danger Zone" → **Change visibility → Make public**.
-   (Nötig, weil GitHub die kostenlose Webseite nur für öffentliche Projekte anbietet. Im Code stehen keine Geheimnisse und keine Haushaltsdaten, die liegen geschützt bei Firebase.)
+Danach auf **https://github.com/Offshoremedic/haushalt-app**:
+
 2. **Settings → Pages** → bei „Source" **GitHub Actions** auswählen.
 3. **Settings → Secrets and variables → Actions → New repository secret**
    - Name: `FIREBASE_SERVICE_ACCOUNT`

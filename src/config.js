@@ -12,4 +12,4 @@ export const firebaseConfig = {
 };
 
 // Firebase-Konsole: Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate > Schlüsselpaar
-export const vapidKey = 'HIER_EINTRAGEN';
+export const vapidKey = 'BGtJSrccT1FuiwQrdqawpauIkK2vJypGj9FwKjU1QxLNkZHbf4jAAbvucWQWWL3OYezAdY-55DObDWFMiRxQdC4';

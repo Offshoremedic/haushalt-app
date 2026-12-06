@@ -131,6 +131,7 @@ export function createStore(onChange) {
       try { return ('serviceWorker' in navigator) && ('Notification' in window) && (await isSupported()); } catch { return false; }
     },
     async enablePush() {
+      if (vapidKey.startsWith('HIER')) throw new Error('Erinnerungen sind noch nicht fertig eingerichtet (Schlüssel fehlt).');
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') throw new Error('Mitteilungen wurden nicht erlaubt. Du kannst das in den iPhone-Einstellungen unter Mitteilungen ändern.');
       const reg = await navigator.serviceWorker.ready;

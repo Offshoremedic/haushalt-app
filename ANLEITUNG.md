@@ -16,7 +16,7 @@ Tipp: Wenn du einen Menüpunkt nicht findest, oben in der Firebase-Konsole die S
 1. Öffne **https://console.firebase.google.com** und melde dich mit einem Google-Konto an.
 2. **Projekt erstellen** → Name z. B. `haushalt` → Google Analytics **ausschalten** → Projekt erstellen.
 3. Links im Menü **Sicherheit → Authentication** (oder direkt: https://console.firebase.google.com/project/_/authentication/providers, dann Projekt wählen) → **Jetzt starten** → **E-Mail-Adresse/Passwort** anklicken → den ersten Schalter **aktivieren** → Speichern.
-4. Links **Datenbanken und Speicher → Firestore** (oder direkt: https://console.firebase.google.com/project/_/firestore) → **Datenbank erstellen** → Standort **europe-west3 (Frankfurt)** → **Im Produktionsmodus starten** → Erstellen.
+4. Links **Datenbanken und Speicher → Firestore** (oder direkt: https://console.firebase.google.com/project/_/firestore) → **Datenbank erstellen** → falls gefragt: **Standard-Edition** → Standort **europe-west3 (Frankfurt)** → **Im Produktionsmodus starten** → Erstellen.
 5. Dort oben auf den Reiter **Regeln** → alles im Textfeld löschen → den Inhalt der Datei `firestore.rules` hineinkopieren (bekommst du von mir) → **Veröffentlichen**.
 6. Oben links aufs **Zahnrad → Projekteinstellungen**. Unten bei „Meine Apps" auf das Symbol **`</>`** (Web) → Name `haushalt` → Häkchen bei Hosting **nicht** setzen → **App registrieren**.
    Es erscheint ein Block mit `const firebaseConfig = { apiKey: ..., ... }`. **Diesen Block kopierst du mir in den Chat.** (Das ist nicht geheim.)

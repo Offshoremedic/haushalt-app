@@ -1,0 +1,46 @@
+# Verschickt die Erinnerungen. Zeiten in UTC: im Winter +1 Std., im Sommer +2 Std. für deutsche Zeit.
+# GitHub startet geplante Läufe manchmal ein paar Minuten später.
+name: Erinnerungen
+on:
+  schedule:
+    - cron: '0 6 * * *'    # morgens ca. 7 Uhr (Sommer 8 Uhr): was heute ansteht
+    - cron: '0 18 * * *'   # abends ca. 19 Uhr (Sommer 20 Uhr): was noch offen ist
+    - cron: '0 17 * * 0'   # sonntags ca. 18 Uhr: Wochenbilanz
+    - cron: '30 6 1 * *'   # am Monatsersten: Monatsbilanz
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'morning, evening, week oder month'
+        default: morning
+permissions:
+  contents: read
+  actions: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Erinnerung senden
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          case "${{ github.event.schedule }}" in
+            "0 6 * * *") MODE=morning ;;
+            "0 18 * * *") MODE=evening ;;
+            "0 17 * * 0") MODE=week ;;
+            "30 6 1 * *") MODE=month ;;
+            *) MODE="${{ inputs.mode }}" ;;
+          esac
+          node scripts/remind.mjs "$MODE"
+      # GitHub schaltet geplante Abläufe nach 60 Tagen ohne Änderungen ab. Das hier hält sie aktiv.
+      - name: Zeitplan aktiv halten
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/remind.yml/enable" || true

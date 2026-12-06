@@ -1,0 +1,18 @@
+{
+  "name": "haushalt",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js",
+    "remind": "node scripts/remind.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase-admin": "^14.5.1"
+  },
+  "private": true,
+  "type": "module"
+}
